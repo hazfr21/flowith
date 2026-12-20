@@ -112,12 +112,14 @@ module.exports = async function calendarTests(browser, url) {
   await click("#close-calendar");
   await advance(120);
   assert.equal(await text("#time"), "02:00");
+  assert.ok(!await shown("#duration"));
   const first = await text("#live-title");
   await click("#next-live");
   assert.notEqual(await text("#live-title"), first);
   await click("#previous-live");
   assert.equal(await text("#live-title"), first);
   await click("#manual");
+  assert.ok(await shown("#duration"));
   await click("#toggle");
   await advance(30);
   await click("#upcoming");

@@ -148,7 +148,11 @@ async function run() {
     await click('#open-log');
     assert.match(await text('storage-note'),/unavailable/);
     assert.equal(await page.locator("#export").isDisabled(), false);
-    check("Session data stays exportable if storage is blocked");
+    await click('#close-log');
+    await click('#daily');
+    await click('#save-minutes');
+    await expectText("goal-label", "Goal 60 min");
+    check("Session data stays exportable and goals work in memory if storage is blocked");
     for (const [width, height] of [[320, 568], [390, 844], [820, 1180], [1440, 900]]) {
       await page.setViewportSize({ width, height });
       for (const file of ["index.html", "demo.html"]) {
@@ -160,6 +164,7 @@ async function run() {
     await page.locator("summary").click();
     assert.equal(await page.locator("tbody tr").count(), 63);
     check("Responsive timer, demo and daily data table");
+    await require("./focus.cjs")(browser, url);
     await require("./calendar.cjs")(browser, url);
     await require("./hosted.cjs")(browser, root);
   } finally {
