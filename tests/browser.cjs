@@ -152,7 +152,13 @@ async function run() {
     await click('#daily');
     await click('#save-minutes');
     await expectText("goal-label", "Goal 60 min");
-    check("Session data stays exportable and goals work in memory if storage is blocked");
+    await click("#open-tasks");
+    await page.fill("#task-name", "Practice");
+    await click("#save-task");
+    await expectText("task-count", "1");
+    assert.match(await text("task-message"), /only in this tab/);
+    await click("#close-tasks");
+    check("Session data stays exportable and tasks and goals work in memory if storage is blocked");
     for (const [width, height] of [[320, 568], [390, 844], [820, 1180], [1440, 900]]) {
       await page.setViewportSize({ width, height });
       for (const file of ["index.html", "demo.html"]) {
@@ -165,6 +171,7 @@ async function run() {
     assert.equal(await page.locator("tbody tr").count(), 63);
     check("Responsive timer, demo and daily data table");
     await require("./focus.cjs")(browser, url);
+    await require("./workspace.cjs")(browser, url);
     await require("./calendar.cjs")(browser, url);
     await require("./hosted.cjs")(browser, root);
   } finally {

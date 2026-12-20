@@ -2,7 +2,7 @@
 
 [![Checks](https://github.com/hazfr21/flowith/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/hazfr21/flowith/actions/workflows/tests.yml)
 
-A study timer with a calendar, timed breaks and daily goals. Your schedule and session history stay in your browser. Export your log to explore study patterns and forecast tomorrow’s focus time with Python.
+Turn a task into a study session, schedule a weekly routine and see where your focus time goes. Flowith stores your tasks, calendar and study log in your browser. It works without an account.
 
 **[Open Flowith](https://hazfr21.github.io/flowith/)** · [View a sample report](https://hazfr21.github.io/flowith/demo.html) · [Download ZIP](https://github.com/hazfr21/flowith/archive/refs/heads/main.zip)
 
@@ -15,6 +15,12 @@ A study timer with a calendar, timed breaks and daily goals. Your schedule and s
 
 [Day view](docs/day.jpg) · [Night view](docs/night.jpg)
 
+## Study a task
+
+Open **Tasks** or press **T**. Add a task, then choose **Focus** to put its name on the timer or **Schedule** to fill in a calendar session. You can add a due date, color and notes to each task. Tasks with earlier due dates appear first.
+
+Select the circle beside a task to mark it complete. You can reopen it under **Done**. Editing or deleting a task keeps your logged study time and existing calendar entries intact.
+
 ## Start a manual session
 
 Open Flowith online, or extract the ZIP and open `index.html` in a modern browser. Keep the files together. The downloaded timer works offline without Python.
@@ -23,7 +29,17 @@ Open Flowith online, or extract the ZIP and open `index.html` in a modern browse
 2. Select the minutes under the dial to pick a preset or enter 1–120 minutes. Use **−** and **+** for one-minute adjustments.
 3. Press **Start**. Press **Space** on the page to pause or resume. Reset the timer to change its length.
 
-Use the sun or moon button to switch themes. Flowith remembers your choice in this browser.
+When the alarm rings, you can start the next break or focus session with one click. Manual timers wait for your choice.
+
+| Control | Shortcut | What it does |
+| --- | --- | --- |
+| Focus view | **F** | Hide the toolbar and enlarge the clock. Press **Esc** to leave. |
+| Soundscapes | **S** | Mix soft rain, shoreline and brown noise with independent volume sliders. |
+| Calendar | **C** | Plan study rounds, set alarms and export your schedule. |
+| Session log | **L** | Review your study time and download a CSV. |
+| Tasks | **T** | Choose what to work on or take notes. |
+
+Use the sun or moon button to switch themes. Flowith remembers your theme and sound levels. Ambient sounds play only when you choose them. They get quieter during alarms. The speaker button controls the alarm separately.
 
 ## Track your study time
 
@@ -31,13 +47,19 @@ Select **Set goal** below the dial to choose a daily target. The bar fills as yo
 
 Progress resets at local midnight. Your target stays the same until you change or remove it. Select the progress bar to see how many minutes remain.
 
-Open **Session log** or press **L** to see the last seven days and your current study streak. Each day with logged study time adds one day to the streak. Skipping a full day ends it.
+Open **Session log** to compare the last 7 or 30 days. The report shows active days, average session length, your best daily total and minutes by task or subject. Select a bar in the 30-day chart to inspect that date. Use the left and right arrows to move between days.
 
-Use **Export CSV** to save your completed sessions before switching browsers or clearing browser data. The export excludes future plans and goal settings.
+Each day with logged study time adds one day to the streak. Skipping a full day ends it.
+
+Use **Export CSV** to save your completed sessions before switching browsers or clearing browser data. The CSV contains completion times and minutes for the Python reports below. Task names, notes, plans and goals stay out of this file.
 
 ## Plan a study day
 
 Open **Calendar** or press **C**. Pick a day and enter a subject, local start time, study minutes (1–120), break minutes (0–120) and rounds (1–8). Set the break to zero to skip it. Each round includes its break, even the last one. Check the finish time, then choose **Schedule session**.
+
+Choose **Repeat** to schedule 2–52 sessions daily, on weekdays or weekly. The count includes your first session. Weekday routines start on a weekday. Check the preview for the last date and any overlaps. You can edit one session, delete just that occurrence or use **Delete series** to remove it and all later sessions in that routine.
+
+Choose **Export calendar (.ics)** to download all calendar sessions for import into another calendar. Each event covers the study rounds and breaks together. This is a snapshot. Later edits in Flowith won’t automatically sync to another calendar.
 
 For example, two rounds of 25 minutes of study and 5 minutes of rest starting at 19:00 run as follows.
 
@@ -108,7 +130,7 @@ These scores describe the demo period used to select the model. Future accuracy 
 
 Run `python -m unittest -v` from the repository folder. The [test suite](test_analyze.py) covers the public API, CLI, reports, and time-aware forecasting.
 
-The [browser checks](tests/browser.cjs) cover timer controls, CSV downloads and responsive layouts. The [focus tests](tests/focus.cjs) cover custom durations, daily goals, midnight rollover and streaks. The [calendar tests](tests/calendar.cjs) simulate overnight schedules, overlapping rounds, blocked storage, notification permissions and alarm playback. The [hosted checks](tests/hosted.cjs) exercise two tabs on a loopback server and check native notifications when supported. With Node.js installed, set `CHROME_PATH` to your Chrome or Chromium executable and run these commands.
+The [browser checks](tests/browser.cjs) cover timer controls, CSV downloads and responsive layouts. The [focus tests](tests/focus.cjs) cover custom durations, daily goals, midnight rollover and streaks. The [workspace tests](tests/workspace.cjs) exercise task tracking, audio, reporting, repeat schedules across clock changes and calendar export. The [calendar tests](tests/calendar.cjs) simulate overnight schedules, overlapping rounds, blocked storage, notification permissions and alarm playback. The [hosted checks](tests/hosted.cjs) exercise two tabs on a loopback server and check native notifications when supported. With Node.js installed, set `CHROME_PATH` to your Chrome or Chromium executable and run these commands.
 
 ```sh
 npm install --no-save --no-package-lock --ignore-scripts playwright-core@1.62.1

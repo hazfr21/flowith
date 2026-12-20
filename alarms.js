@@ -226,12 +226,22 @@ const alarms = (() => {
         button.textContent = already ? "Finish time already logged" : "Log " + minutes + " min";
         button.disabled = already;
         button.onclick = () => {
-          recordSession(end, minutes);
+          recordSession(end, minutes, entry.log.subject);
           dismiss([id]);
         };
         row.append(button);
       }
       items.append(row);
+    }
+    const next = byId("next-phase");
+    const nextMode = !group && pending.values().next().value.nextMode;
+    next.hidden = !nextMode;
+    if (nextMode) {
+      next.textContent = "Start " + durations[nextMode] + (nextMode === "focus" ? " min focus" : " min break");
+      next.onclick = () => {
+        dismiss([...pending.keys()]);
+        startNextPhase(nextMode);
+      };
     }
     byId("dismiss").textContent = group ? "Dismiss all" : sound ? "Stop alarm" : "Dismiss";
     if (!dialog.open) {
