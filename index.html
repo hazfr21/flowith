@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#c9dfe9">
+  <meta name="description" content="Focus in timed sessions, review seven days of progress and export your log for local analysis.">
   <title>Flowith · Study timer</title>
   <style>
     :root {
@@ -170,6 +171,63 @@
     }
     @media (max-height: 590px) { main { padding-block: 0 4px; } }
     @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+    body.dark {
+      --sky: #08121f;
+      --haze: #374768;
+      --glass: #1d354ca6;
+      --line: #d4e8ff47;
+      --accent: #72e3cc;
+      --ink: #e3f1fc;
+      color: var(--ink);
+      background: radial-gradient(ellipse at center 66%, #37557444, transparent 60%),
+                  linear-gradient(var(--sky), #162c41 56%, var(--haze) 86%);
+    }
+    .dark #moon-icon { display: none; }
+    .dark #sun-icon { display: block; }
+    #sun-icon { display: none; }
+    .dark .landscape { filter: saturate(.9) brightness(.53) hue-rotate(6deg); }
+    .dark .birds { stroke: #82abc9; }
+    .dark .modes, .dark .tuning button, .dark #reset { background: #112232bb; border-color: var(--line); }
+    .dark .glass:hover, .dark .modes button[aria-pressed="false"]:hover, .dark .tuning button:hover { background: #385570; }
+    .dark .modes button[aria-pressed="true"], .dark .solid {
+      background: var(--accent); color: #0a222c;
+    }
+    .dark .face {
+      background: linear-gradient(165deg, #213e52, #101f30 85%);
+      box-shadow: 0 0 0 9px #6af4da0c, 0 0 72px 10px #52efdc17;
+    }
+    .dark .dial-art > circle:first-child { stroke: #416478; }
+    .dark #ticks { stroke: #9beedc; }
+    .dark #marker { stroke: #b1fbeb; }
+    .dark dialog { background: #142333; }
+    .dark dialog, .dark .note, .dark dialog a { color: var(--ink); }
+    .dark #log-list li { border-color: var(--line); }
+    #week { display: grid; grid-template-columns: repeat(7,1fr); gap: 5px; padding: 0 0 12px; }
+    .week-day {
+      text-align: center; font-size: .75rem; font-variant-numeric: tabular-nums;
+      display: grid; gap: 5px; grid-template-rows: 20px 64px 18px;
+    }
+    .week-day i {
+      align-self: end; justify-self: center; width: 64%; min-height: 2px;
+      border-radius: 4px 4px 0 0; background: #6598a6;
+    }
+    .week-day:last-child i { background: #ee884b; }
+    .week-day:last-child { font-weight: 700; }
+    #week-title { font-size: .84rem; font-weight: 650; margin: 14px 0 8px; }
+    .note a { color: inherit; text-underline-offset: 3px; }
+    #log-list { max-height: min(25vh, 240px); }
+    #log { max-height: 90svh; }
+    #totals { font-size: .92rem; }
+    @media (max-width: 490px) {
+      #open-log { width: 44px; padding: 0; }
+      #open-log span { display: none; }
+      dialog { padding: 18px; }
+    }
+    @media (max-width: 340px) {
+      header { padding-inline: 10px; }
+      .tools { gap: 4px; }
+      .brand { font-size: 1.24rem; }
+    }
   </style>
 </head>
 <body>
@@ -210,6 +268,14 @@
       Flowith
     </h1>
     <div class="tools">
+      <button class="glass round" id="theme" aria-label="Dark mode" title="Toggle dark mode" aria-pressed="false">
+        <svg class="icon" id="moon-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M21 13a9 9 0 0 1-10-10A9.1 9.1 0 1 0 21 13Z"/>
+        </svg>
+        <svg class="icon" id="sun-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/>
+        </svg>
+      </button>
       <button class="glass round" id="sound" aria-label="End chime" title="End chime" aria-pressed="false">
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M3 9h4l5-5v16l-5-5H3Z"/>
@@ -217,7 +283,7 @@
           <path id="silent" d="m16 10 5 5m0-5-5 5"/>
         </svg>
       </button>
-      <button class="glass" id="open-log" aria-label="Session log" aria-haspopup="dialog">
+      <button class="glass" id="open-log" aria-label="Session log" title="Session log (L)" aria-keyshortcuts="L" aria-haspopup="dialog">
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M3 12a9 9 0 1 1 2.6 6.4M3 5v7h6M12 7v5l3 2"/>
         </svg>
@@ -252,7 +318,7 @@
       </div>
     </section>
     <div class="controls">
-      <button id="toggle" class="solid">
+      <button id="toggle" class="solid" aria-keyshortcuts="Space" title="Start or pause (Space)">
         <svg class="icon" aria-hidden="true"><use id="action-icon" href="#play"/></svg>
         <span id="action">Start</span>
       </button>
@@ -274,6 +340,8 @@
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
       </button>
     </div>
+    <p id="week-title"></p>
+    <div id="week" role="group" aria-labelledby="week-title"></div>
     <p id="totals"></p>
     <ul id="log-list" aria-label="Completed focus sessions"></ul>
     <button id="export" class="solid">
@@ -281,6 +349,7 @@
       Export CSV
     </button>
     <p id="storage-note" class="note">Saved only in this browser.</p>
+    <p class="note"><a href="demo.html" target="_blank" rel="noopener">Sample Python report</a> · <a href="https://github.com/hazfr21/flowith#analyze-your-own-log" target="_blank" rel="noopener">Analyze your CSV</a></p>
   </dialog>
   <script>
     "use strict";
@@ -335,7 +404,8 @@
         if (!Object.keys(durations).every(key => validMinutes(saved.durations[key]))) return;
         if (!Number.isFinite(saved.remaining) || saved.remaining < 0 ||
             saved.remaining > saved.durations[saved.mode] * 60000) return;
-        if (saved.deadline !== null && !Number.isSafeInteger(saved.deadline)) return;
+        if (saved.deadline !== null && (!Number.isSafeInteger(saved.deadline) ||
+            saved.deadline < 1 || saved.deadline > Date.now() + saved.durations[saved.mode] * 60000)) return;
         for (const key of Object.keys(durations)) durations[key] = saved.durations[key];
         mode = saved.mode;
         remaining = saved.remaining;
@@ -351,7 +421,56 @@
       if (byId("log").open) showLog();
     }
 
+    const themeKey = "flowith.theme.v1";
+    function setTheme(dark) {
+      document.body.classList.toggle("dark", dark);
+      byId("theme").ariaPressed = String(dark);
+      document.querySelector('meta[name="theme-color"]').content = dark ? "#08121f" : "#c9dfe9";
+    }
+
+    let theme;
+    try { theme = localStorage.getItem(themeKey); } catch { /* Private browsing */ }
+    setTheme(theme ? theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches);
+    byId("theme").onclick = () => {
+      const dark = !document.body.classList.contains("dark");
+      setTheme(dark);
+      try { localStorage.setItem(themeKey, dark ? "dark" : "light"); } catch { /* Tab only */ }
+    };
+
+    // Use calendar dates, since a clock change can make a local day shorter than 24 hours.
+    function renderWeek() {
+      const days = new Map();
+      const end = new Date();
+      const label = new Intl.DateTimeFormat(undefined, { weekday: "short" });
+      for (let delta = 6; delta >= 0; delta--) {
+        const date = new Date(end.getFullYear(), end.getMonth(), end.getDate() - delta, 12);
+        days.set(dayStamp(date), { label: label.format(date), minutes: 0 });
+      }
+      for (const row of sessions) {
+        const day = days.get(row.completed_at.slice(0, 10));
+        if (day) day.minutes += row.minutes;
+      }
+      const values = [...days.values()].map(day => day.minutes);
+      const peak = Math.max(1, ...values);
+      const total = values.reduce((acc, value) => acc + value, 0);
+      byId("week-title").textContent = "Last 7 days · " + total + " min";
+      const chart = byId("week");
+      chart.replaceChildren();
+      for (const [date, day] of days) {
+        const cell = document.createElement("div");
+        cell.className = "week-day";
+        cell.title = date + " · " + day.minutes + " min";
+        cell.setAttribute("role", "img");
+        cell.setAttribute("aria-label", cell.title);
+        const bar = document.createElement("i");
+        bar.style.height = (day.minutes * 100 / peak) + "%";
+        cell.append(String(day.minutes), bar, day.label);
+        chart.append(cell);
+      }
+    }
+
     function showLog() {
+      renderWeek();
       const total = sum(sessions);
       byId("totals").textContent = sessions.length
         ? total + (total === 1 ? " minute" : " minutes") + " of focus across " + sessions.length +
@@ -374,8 +493,12 @@
 
     function recordSession(end) {
       const row = { completed_at: timestamp(new Date(end)), minutes: durations.focus };
+      // Merge other tabs' completed sessions before saving an exportable snapshot.
+      const combined = new Map([...sessions, ...loadLog()].map(item => [item.completed_at, item]));
+      sessions = [...combined.values()];
       if (sessions.some(old => old.completed_at === row.completed_at)) return;
       sessions.push(row);
+      sessions.sort((a, b) => Date.parse(a.completed_at) - Date.parse(b.completed_at));
       try {
         localStorage.setItem(logKey, JSON.stringify(sessions));
       } catch {
@@ -390,6 +513,7 @@
     };
     byId("close-log").onclick = () => byId("log").close();
     window.addEventListener("storage", event => {
+      if (event.key === themeKey) setTheme(event.newValue === "dark");
       if (event.key === logKey || event.key === null) {
         sessions = loadLog();
         updateSummary();
@@ -533,6 +657,14 @@
     }
     byId("less").onclick = () => { durations[mode]--; reset(); };
     byId("more").onclick = () => { durations[mode]++; reset(); };
+    document.addEventListener("keydown", event => {
+      if (event.repeat || event.altKey || event.ctrlKey || event.metaKey || byId("log").open) return;
+      if (event.code === "Space" && event.target === document.body) {
+        event.preventDefault();
+        byId("toggle").click();
+      }
+      if (event.key.toLowerCase() === "l") byId("open-log").click();
+    });
     document.addEventListener("visibilitychange", tick);
     window.addEventListener("pageshow", tick);
     restoreTimer();

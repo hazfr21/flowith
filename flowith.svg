@@ -35,7 +35,7 @@
   </g>
     <g fill="#172f46" font-family="'Segoe UI', Arial, sans-serif">
       <text x="83" y="116" font-size="82" font-weight="700" letter-spacing="-4">Flowith</text>
-      <text x="86" y="158" font-size="25" font-weight="500">Study timer &amp; session statistics</text>
+      <text x="86" y="158" font-size="25" font-weight="500">Focus timer &amp; local analytics</text>
     </g>
     <g transform="translate(904 150)">
       <circle r="125" fill="#fff7e7" opacity=".4"/>

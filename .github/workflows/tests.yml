@@ -1,4 +1,4 @@
-name: Python tests
+name: Checks
 
 on:
   push:
@@ -30,3 +30,15 @@ jobs:
           cd "$RUNNER_TEMP"
           flowith --format html --output demo.html
           cmp demo.html "$GITHUB_WORKSPACE/demo.html"
+
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install the browser test driver
+        run: npm install --no-save --no-package-lock --ignore-scripts playwright-core@1.62.1
+      - name: Test the timer and report in Chrome
+        run: CHROME_PATH="$(command -v google-chrome)" node tests/browser.cjs

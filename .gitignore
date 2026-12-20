@@ -10,3 +10,4 @@ report.html
 !flowith/report.html
 report.json
 .pytest_cache/
+node_modules/
