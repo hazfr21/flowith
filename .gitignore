@@ -2,3 +2,11 @@ __pycache__/
 *.py[cod]
 .venv/
 flowith-sessions*.csv
+build/
+dist/
+*.egg-info/
+.ruff_cache/
+report.html
+!flowith/report.html
+report.json
+.pytest_cache/

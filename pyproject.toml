@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "flowith-focus"
+version = "1.0.0"
+description = "Local focus-session reporting and weekday forecasting"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+flowith = "flowith.cli:main"
+
+[project.urls]
+Repository = "https://github.com/hazfr21/flowith"
+
+[tool.setuptools]
+packages = ["flowith"]
+
+[tool.setuptools.package-data]
+flowith = ["report.html"]

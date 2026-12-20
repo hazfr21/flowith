@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Flowith · Focus report</title>
+  <style>
+    * { box-sizing: border-box; }
+    :root {
+      --ink:#f2f7f9; --soft:#acbcc9; --border:#304252; --teal:#71e4cd; --peach:#ffb67d;
+      background:#0a131d; color:var(--ink);
+      font:16px/1.5 "Segoe UI",system-ui,sans-serif; font-variant-numeric:tabular-nums;
+    }
+    body { max-width:1100px; margin:auto; padding:24px clamp(18px,4vw,40px) 48px; }
+    header,.row,.axis,.forecast,.score { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    header { padding:0 0 18px; border-bottom:1px solid var(--border); }
+    header strong { display:flex; align-items:center; gap:10px; font-size:1.3rem; letter-spacing:-.04em; }
+    header span { color:var(--peach); text-transform:uppercase; letter-spacing:.13em; font:600 .78rem monospace; }
+    h1 { margin:24px 0 3px; font-size:clamp(2rem,5vw,3rem); line-height:1.1; letter-spacing:-.05em; }
+    h2 { font-size:1.15rem; letter-spacing:-.025em; margin:0; }
+    p,small,.axis,footer { color:var(--soft); font-size:.92rem; margin:6px 0 0; }
+    .metrics { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin:26px 0; }
+    .metrics div { border-left:2px solid var(--border); padding-left:16px; }
+    .metrics div:first-child { border-color:var(--teal); }
+    .metrics b { display:block; font-size:clamp(1.35rem,3.3vw,2.1rem); letter-spacing:-.04em; }
+    section,details { border:1px solid var(--border); border-radius:18px; padding:22px 24px; background:#111f2c; }
+    .bars { display:flex; align-items:stretch; position:relative; gap:clamp(2px,1vw,10px);
+      height:165px; margin:40px 0 10px; border-bottom:1px solid var(--border);
+      background:repeating-linear-gradient(to top,transparent 0 calc(25% - 1px),#26394a calc(25% - 1px) 25%); }
+    .column { flex:1; max-width:55px; display:flex; align-items:end; justify-content:center; }
+    .column i { background:var(--teal); width:100%; border-radius:5px 5px 0 0; min-height:2px; }
+    .column:is(:hover,:focus) i { background:var(--peach); }
+    .column:is(:hover,:focus)::before { content:attr(data-label); position:absolute; top:-32px;
+      color:var(--peach); left:0; font-weight:600; font-size:.9rem; }
+    .axis { font-size:.79rem; gap:2px; }
+    .split { display:grid; gap:16px; grid-template-columns:1.6fr 1fr; margin-block:16px; }
+    .forecast strong { color:var(--teal); font-size:1.55rem; white-space:nowrap; }
+    .score { position:relative; padding-bottom:12px; margin:14px 0; font-size:.95rem; }
+    .score i,.score::after { position:absolute; left:0; bottom:0; height:5px; border-radius:8px; }
+    .score::after { content:""; width:100%; background:#334656; }
+    .score i { z-index:1; background:var(--peach); }
+    .winner i { background:var(--teal); }
+    dl { margin:10px 0; }
+    dl div { display:flex; justify-content:space-between; gap:6px; padding:10px 0; border-bottom:1px solid var(--border); }
+    dt { color:var(--soft); } dd { margin:0; font-weight:600; }
+    summary { font-weight:600; cursor:pointer; }
+    .scroll { max-height:320px; overflow:auto; margin-top:14px; }
+    table { width:100%; border-collapse:collapse; font-size:.9rem; text-align:right; }
+    th,td { padding:8px 4px; border-bottom:1px solid var(--border); }
+    th { position:sticky; top:0; background:#111f2c; color:var(--teal); }
+    :is(td,th):first-child { text-align:left; }
+    footer { margin:20px 4px; }
+    @media(max-width:740px) {
+      .metrics { grid-template-columns:1fr 1fr; }
+      .split { grid-template-columns:1fr; }
+      section,details { padding:18px 14px; }
+      .forecast,.row { flex-wrap:wrap; }
+      .axis { font-size:.72rem; }
+      table { font-size:.82rem; }
+    }
+    @media print {
+      :root { color-scheme:light; background:white; --ink:black; --soft:#344; --border:#bbb; --teal:#086859; --peach:#985211; }
+      body { print-color-adjust:exact; padding:0; }
+      section,details,th { background:white; break-inside:avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <strong>
+      <svg width="34" height="30" viewBox="0 0 40 36" aria-hidden="true">
+        <path d="M7 18a13 13 0 0 1 26 0Z" fill="#ffb67d"/>
+        <path d="M3 23q8-3 17 0t17 0M8 29q5-2 12 0t12 0" stroke="#71e4cd" fill="none" stroke-width="3" stroke-linecap="round"/>
+      </svg>Flowith
+    </strong>
+    <span>Synthetic demo</span>
+  </header>
+  <main>
+    <h1>Focus report</h1>
+    <p>2026-01-05 – 2026-03-08</p>
+    <div class="metrics">
+      <div><small>Focus time</small><b>58h 40m</b></div>
+      <div><small>Sessions</small><b>127</b></div>
+      <div><small>Active days</small><b>51 / 63</b></div>
+      <div><small>Longest streak</small><b>6 days</b></div>
+    </div>
+    <section>
+      <div class="row"><h2>Daily focus</h2><small>Last 28 days · minutes</small></div>
+      <div class="bars"><div class="column" tabindex="0" role="img" aria-label="2026-02-09 · 100 min" data-label="2026-02-09 · 100 min"><i style="height:66.67%"></i></div><div class="column" tabindex="0" role="img" aria-label="2026-02-10 · 50 min" data-label="2026-02-10 · 50 min"><i style="height:33.33%"></i></div><div class="column" tabindex="0" role="img" aria-label="2026-02-11 · 100 min" data-label="2026-02-11 · 100 min"><i style="height:66.67%"></i></div><div class="column" tabindex="0" role="img" aria-label="2026-02-12 · 65 min" data-label="2026-02-12 · 65 min"><i style="height:43.33%"></i></div><div class="column" tabindex="0" role="img" aria-label="2026-02-13 · 85 min" data-label="2026-02-13 · 85 min"><i style="height:56.67%"></i></div><div class="column" tabindex="0" role="img" aria-label="2026-02-14 · 0 min" data-label="2026-02-14 · 0 min"><i style="height:0.00%"></i></div><div class="column" tabindex="0" role="img" aria-label="2026-02-15 · 20 min" data-label="2026-02-15 · 20 min"><i style="height:13.33%"></i></div><div class="column" tabindex="0" role="img" aria-label="2026-02-16 · 85 min" data-label="2026-02-16 · 85 min"><i style="height:56.67%"></i></div><div class="column" tabindex="0" role="img" aria-label="2026-02-17 · 50 min" data-label="2026-02-17 · 50 min"><i style="height:33.33%"></i></div><div class="column" tabindex="0" role="img" aria-label="2026-02-18 · 125 min" data-label="2026-02-18 · 125 min"><i style="height:83.33%"></i></div><div class="column" tabindex="0" role="img" aria-label="2026-02-19 · 50 min" data-label="2026-02-19 · 50 min"><i style="height:33.33%"></i></div><div class="column" tabindex="0" role="img" aria-label="2026-02-20 · 0 min" data-label="2026-02-20 · 0 min"><i style="height:0.00%"></i></div><div class="column" tabindex="0" role="img" aria-label="2026-02-21 · 0 min" data-label="2026-02-21 · 0 min"><i style="height:0.00%"></i></div><div class="column" tabindex="0" role="img" aria-label="2026-02-22 · 20 min" data-label="2026-02-22 · 20 min"><i style="height:13.33%"></i></div><div class="column" tabindex="0" role="img" aria-label="2026-02-23 · 95 min" data-label="2026-02-23 · 95 min"><i style="height:63.33%"></i></div><div class="column" tabindex="0" role="img" aria-label="2026-02-24 · 70 min" data-label="2026-02-24 · 70 min"><i style="height:46.67%"></i></div><div class="column" tabindex="0" role="img" aria-label="2026-02-25 · 100 min" data-label="2026-02-25 · 100 min"><i style="height:66.67%"></i></div><div class="column" tabindex="0" role="img" aria-label="2026-02-26 · 65 min" data-label="2026-02-26 · 65 min"><i style="height:43.33%"></i></div><div class="column" tabindex="0" role="img" aria-label="2026-02-27 · 65 min" data-label="2026-02-27 · 65 min"><i style="height:43.33%"></i></div><div class="column" tabindex="0" role="img" aria-label="2026-02-28 · 0 min" data-label="2026-02-28 · 0 min"><i style="height:0.00%"></i></div><div class="column" tabindex="0" role="img" aria-label="2026-03-01 · 25 min" data-label="2026-03-01 · 25 min"><i style="height:16.67%"></i></div><div class="column" tabindex="0" role="img" aria-label="2026-03-02 · 95 min" data-label="2026-03-02 · 95 min"><i style="height:63.33%"></i></div><div class="column" tabindex="0" role="img" aria-label="2026-03-03 · 50 min" data-label="2026-03-03 · 50 min"><i style="height:33.33%"></i></div><div class="column" tabindex="0" role="img" aria-label="2026-03-04 · 150 min" data-label="2026-03-04 · 150 min"><i style="height:100.00%"></i></div><div class="column" tabindex="0" role="img" aria-label="2026-03-05 · 60 min" data-label="2026-03-05 · 60 min"><i style="height:40.00%"></i></div><div class="column" tabindex="0" role="img" aria-label="2026-03-06 · 80 min" data-label="2026-03-06 · 80 min"><i style="height:53.33%"></i></div><div class="column" tabindex="0" role="img" aria-label="2026-03-07 · 0 min" data-label="2026-03-07 · 0 min"><i style="height:0.00%"></i></div><div class="column" tabindex="0" role="img" aria-label="2026-03-08 · 45 min" data-label="2026-03-08 · 45 min"><i style="height:30.00%"></i></div></div><div class="axis"><span>2026-02-09</span><span>Peak 150 min</span><span>2026-03-08</span></div>
+    </section>
+    <div class="split">
+      <section><div class="forecast"><div><h2>Forecast for 2026-03-09</h2><p>Weekday ridge selected</p></div><strong>70.6 min</strong></div><div class="score winner"><span>Weekday ridge</span><b>18.28 min</b><i style="width:53.64%"></i></div><div class="score "><span>7-day mean</span><b>34.08 min</b><i style="width:100.00%"></i></div><p>Mean absolute error over 28 days. Lower is better. Each prediction used only earlier days.</p></section>
+      <section>
+        <h2>Session length</h2>
+        <dl>
+          <div><dt>Mean</dt><dd>27.72 min</dd></div>
+          <div><dt>Median</dt><dd>25.00 min</dd></div>
+          <div><dt>Sample SD</dt><dd>9.61 min</dd></div>
+        </dl>
+        <p>Only completed focus sessions count.</p>
+      </section>
+    </div>
+    <details>
+      <summary>Daily breakdown</summary>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Date</th><th>Sessions</th><th>Minutes</th></tr></thead>
+          <tbody><tr><td>2026-03-08</td><td>1</td><td>45</td></tr><tr><td>2026-03-07</td><td>0</td><td>0</td></tr><tr><td>2026-03-06</td><td>3</td><td>80</td></tr><tr><td>2026-03-05</td><td>2</td><td>60</td></tr><tr><td>2026-03-04</td><td>4</td><td>150</td></tr><tr><td>2026-03-03</td><td>2</td><td>50</td></tr><tr><td>2026-03-02</td><td>3</td><td>95</td></tr><tr><td>2026-03-01</td><td>1</td><td>25</td></tr><tr><td>2026-02-28</td><td>0</td><td>0</td></tr><tr><td>2026-02-27</td><td>3</td><td>65</td></tr><tr><td>2026-02-26</td><td>2</td><td>65</td></tr><tr><td>2026-02-25</td><td>4</td><td>100</td></tr><tr><td>2026-02-24</td><td>2</td><td>70</td></tr><tr><td>2026-02-23</td><td>3</td><td>95</td></tr><tr><td>2026-02-22</td><td>1</td><td>20</td></tr><tr><td>2026-02-21</td><td>0</td><td>0</td></tr><tr><td>2026-02-20</td><td>0</td><td>0</td></tr><tr><td>2026-02-19</td><td>2</td><td>50</td></tr><tr><td>2026-02-18</td><td>4</td><td>125</td></tr><tr><td>2026-02-17</td><td>2</td><td>50</td></tr><tr><td>2026-02-16</td><td>3</td><td>85</td></tr><tr><td>2026-02-15</td><td>1</td><td>20</td></tr><tr><td>2026-02-14</td><td>0</td><td>0</td></tr><tr><td>2026-02-13</td><td>3</td><td>85</td></tr><tr><td>2026-02-12</td><td>2</td><td>65</td></tr><tr><td>2026-02-11</td><td>4</td><td>100</td></tr><tr><td>2026-02-10</td><td>2</td><td>50</td></tr><tr><td>2026-02-09</td><td>3</td><td>100</td></tr><tr><td>2026-02-08</td><td>1</td><td>35</td></tr><tr><td>2026-02-07</td><td>0</td><td>0</td></tr><tr><td>2026-02-06</td><td>3</td><td>100</td></tr><tr><td>2026-02-05</td><td>2</td><td>40</td></tr><tr><td>2026-02-04</td><td>4</td><td>105</td></tr><tr><td>2026-02-03</td><td>2</td><td>60</td></tr><tr><td>2026-02-02</td><td>3</td><td>80</td></tr><tr><td>2026-02-01</td><td>1</td><td>45</td></tr><tr><td>2026-01-31</td><td>0</td><td>0</td></tr><tr><td>2026-01-30</td><td>3</td><td>65</td></tr><tr><td>2026-01-29</td><td>2</td><td>30</td></tr><tr><td>2026-01-28</td><td>4</td><td>110</td></tr><tr><td>2026-01-27</td><td>2</td><td>50</td></tr><tr><td>2026-01-26</td><td>0</td><td>0</td></tr><tr><td>2026-01-25</td><td>1</td><td>25</td></tr><tr><td>2026-01-24</td><td>0</td><td>0</td></tr><tr><td>2026-01-23</td><td>3</td><td>100</td></tr><tr><td>2026-01-22</td><td>2</td><td>60</td></tr><tr><td>2026-01-21</td><td>4</td><td>145</td></tr><tr><td>2026-01-20</td><td>2</td><td>45</td></tr><tr><td>2026-01-19</td><td>3</td><td>90</td></tr><tr><td>2026-01-18</td><td>1</td><td>35</td></tr><tr><td>2026-01-17</td><td>0</td><td>0</td></tr><tr><td>2026-01-16</td><td>3</td><td>85</td></tr><tr><td>2026-01-15</td><td>0</td><td>0</td></tr><tr><td>2026-01-14</td><td>4</td><td>95</td></tr><tr><td>2026-01-13</td><td>2</td><td>35</td></tr><tr><td>2026-01-12</td><td>3</td><td>55</td></tr><tr><td>2026-01-11</td><td>1</td><td>30</td></tr><tr><td>2026-01-10</td><td>0</td><td>0</td></tr><tr><td>2026-01-09</td><td>3</td><td>80</td></tr><tr><td>2026-01-08</td><td>2</td><td>50</td></tr><tr><td>2026-01-07</td><td>4</td><td>95</td></tr><tr><td>2026-01-06</td><td>2</td><td>60</td></tr><tr><td>2026-01-05</td><td>3</td><td>65</td></tr></tbody>
+        </table>
+      </div>
+    </details>
+  </main>
+  <footer>This fictional log has a weekly pattern built in. Your results will differ. Days without logged activity count as zero. Duplicate rows removed across all inputs &middot; 0.</footer>
+</body>
+</html>

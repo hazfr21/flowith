@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Flowith · Focus report</title>
+  <style>
+    * { box-sizing: border-box; }
+    :root {
+      --ink:#f2f7f9; --soft:#acbcc9; --border:#304252; --teal:#71e4cd; --peach:#ffb67d;
+      background:#0a131d; color:var(--ink);
+      font:16px/1.5 "Segoe UI",system-ui,sans-serif; font-variant-numeric:tabular-nums;
+    }
+    body { max-width:1100px; margin:auto; padding:24px clamp(18px,4vw,40px) 48px; }
+    header,.row,.axis,.forecast,.score { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    header { padding:0 0 18px; border-bottom:1px solid var(--border); }
+    header strong { display:flex; align-items:center; gap:10px; font-size:1.3rem; letter-spacing:-.04em; }
+    header span { color:var(--peach); text-transform:uppercase; letter-spacing:.13em; font:600 .78rem monospace; }
+    h1 { margin:24px 0 3px; font-size:clamp(2rem,5vw,3rem); line-height:1.1; letter-spacing:-.05em; }
+    h2 { font-size:1.15rem; letter-spacing:-.025em; margin:0; }
+    p,small,.axis,footer { color:var(--soft); font-size:.92rem; margin:6px 0 0; }
+    .metrics { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin:26px 0; }
+    .metrics div { border-left:2px solid var(--border); padding-left:16px; }
+    .metrics div:first-child { border-color:var(--teal); }
+    .metrics b { display:block; font-size:clamp(1.35rem,3.3vw,2.1rem); letter-spacing:-.04em; }
+    section,details { border:1px solid var(--border); border-radius:18px; padding:22px 24px; background:#111f2c; }
+    .bars { display:flex; align-items:stretch; position:relative; gap:clamp(2px,1vw,10px);
+      height:165px; margin:40px 0 10px; border-bottom:1px solid var(--border);
+      background:repeating-linear-gradient(to top,transparent 0 calc(25% - 1px),#26394a calc(25% - 1px) 25%); }
+    .column { flex:1; max-width:55px; display:flex; align-items:end; justify-content:center; }
+    .column i { background:var(--teal); width:100%; border-radius:5px 5px 0 0; min-height:2px; }
+    .column:is(:hover,:focus) i { background:var(--peach); }
+    .column:is(:hover,:focus)::before { content:attr(data-label); position:absolute; top:-32px;
+      color:var(--peach); left:0; font-weight:600; font-size:.9rem; }
+    .axis { font-size:.79rem; gap:2px; }
+    .split { display:grid; gap:16px; grid-template-columns:1.6fr 1fr; margin-block:16px; }
+    .forecast strong { color:var(--teal); font-size:1.55rem; white-space:nowrap; }
+    .score { position:relative; padding-bottom:12px; margin:14px 0; font-size:.95rem; }
+    .score i,.score::after { position:absolute; left:0; bottom:0; height:5px; border-radius:8px; }
+    .score::after { content:""; width:100%; background:#334656; }
+    .score i { z-index:1; background:var(--peach); }
+    .winner i { background:var(--teal); }
+    dl { margin:10px 0; }
+    dl div { display:flex; justify-content:space-between; gap:6px; padding:10px 0; border-bottom:1px solid var(--border); }
+    dt { color:var(--soft); } dd { margin:0; font-weight:600; }
+    summary { font-weight:600; cursor:pointer; }
+    .scroll { max-height:320px; overflow:auto; margin-top:14px; }
+    table { width:100%; border-collapse:collapse; font-size:.9rem; text-align:right; }
+    th,td { padding:8px 4px; border-bottom:1px solid var(--border); }
+    th { position:sticky; top:0; background:#111f2c; color:var(--teal); }
+    :is(td,th):first-child { text-align:left; }
+    footer { margin:20px 4px; }
+    @media(max-width:740px) {
+      .metrics { grid-template-columns:1fr 1fr; }
+      .split { grid-template-columns:1fr; }
+      section,details { padding:18px 14px; }
+      .forecast,.row { flex-wrap:wrap; }
+      .axis { font-size:.72rem; }
+      table { font-size:.82rem; }
+    }
+    @media print {
+      :root { color-scheme:light; background:white; --ink:black; --soft:#344; --border:#bbb; --teal:#086859; --peach:#985211; }
+      body { print-color-adjust:exact; padding:0; }
+      section,details,th { background:white; break-inside:avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <strong>
+      <svg width="34" height="30" viewBox="0 0 40 36" aria-hidden="true">
+        <path d="M7 18a13 13 0 0 1 26 0Z" fill="#ffb67d"/>
+        <path d="M3 23q8-3 17 0t17 0M8 29q5-2 12 0t12 0" stroke="#71e4cd" fill="none" stroke-width="3" stroke-linecap="round"/>
+      </svg>Flowith
+    </strong>
+    <span>$source</span>
+  </header>
+  <main>
+    <h1>Focus report</h1>
+    <p>$dates</p>
+    <div class="metrics">
+      <div><small>Focus time</small><b>${hours}h ${minutes}m</b></div>
+      <div><small>Sessions</small><b>$count</b></div>
+      <div><small>Active days</small><b>$active / $span</b></div>
+      <div><small>Longest streak</small><b>$streak</b></div>
+    </div>
+    <section>
+      <div class="row"><h2>Daily focus</h2><small>Last $visible days · minutes</small></div>
+      $chart
+    </section>
+    <div class="split">
+      <section>$comparison</section>
+      <section>
+        <h2>Session length</h2>
+        <dl>
+          <div><dt>Mean</dt><dd>$mean min</dd></div>
+          <div><dt>Median</dt><dd>$median min</dd></div>
+          <div><dt>Sample SD</dt><dd>$sd min</dd></div>
+        </dl>
+        <p>Only completed focus sessions count.</p>
+      </section>
+    </div>
+    <details>
+      <summary>Daily breakdown</summary>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Date</th><th>Sessions</th><th>Minutes</th></tr></thead>
+          <tbody>$records</tbody>
+        </table>
+      </div>
+    </details>
+  </main>
+  <footer>$note Days without logged activity count as zero. Duplicate rows removed across all inputs &middot; $duplicates.</footer>
+</body>
+</html>
