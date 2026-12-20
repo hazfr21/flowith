@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#c9dfe9">
-  <meta name="description" content="Plan study sessions and breaks, set repeating alarms, and track your focus time in Flowith.">
+  <meta name="description" content="Plan your study tasks, schedule focus sessions and breaks, mix ambient sounds and track your progress in Flowith.">
   <title>Flowith · Study timer</title>
   <style>
     :root {
@@ -221,11 +221,24 @@
   </style>
   <link rel="stylesheet" href="planner.css">
   <link rel="stylesheet" href="focus.css">
+  <link rel="stylesheet" href="workspace.css">
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
     <symbol id="sunrise" viewBox="0 0 24 24">
       <path d="M2 17h20M6 21h12M7 17a5 5 0 0 1 10 0M12 3v4M3 9l2 2M21 9l-2 2"/>
+    </symbol>
+    <symbol id="tasks-icon" viewBox="0 0 24 24">
+      <rect x="3" y="3" width="18" height="18" rx="5"/><path d="m7.5 12 3 3 6-6"/>
+    </symbol>
+    <symbol id="audio-icon" viewBox="0 0 24 24">
+      <path d="M3 10v4m4.5-8v12M12 3v18m4.5-13v8M21 10v4"/>
+    </symbol>
+    <symbol id="expand-icon" viewBox="0 0 24 24">
+      <path d="M8 4H4v4M4 16v4h4m8 0h4v-4m0-8V4h-4"/>
+    </symbol>
+    <symbol id="fold-icon" viewBox="0 0 24 24">
+      <path d="M4 8h4V4m0 16v-4H4m16 0h-4v4m0-16v4h4"/>
     </symbol>
     <symbol id="calendar-icon" viewBox="0 0 24 24">
       <rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 14h2m4 0h2M8 17h2"/>
@@ -264,6 +277,10 @@
           <path id="silent" d="m16 10 5 5m0-5-5 5"/>
         </svg>
       </button>
+      <button class="glass" id="open-tasks" aria-label="Tasks" title="Study tasks (T)" aria-keyshortcuts="T" aria-haspopup="dialog">
+        <svg class="icon" aria-hidden="true"><use href="#tasks-icon"/></svg>
+        <span>Tasks</span><b id="task-count" hidden></b>
+      </button>
       <button class="glass" id="open-log" aria-label="Session log" title="Session log (L)" aria-keyshortcuts="L" aria-haspopup="dialog">
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M3 12a9 9 0 1 1 2.6 6.4M3 5v7h6M12 7v5l3 2"/>
@@ -301,6 +318,9 @@
       </svg>
       <div id="status" class="label" role="status">Ready</div>
       <div id="time" role="timer">25:00</div>
+      <button id="current-task" title="Change focus task" aria-haspopup="dialog" hidden>
+        <i></i><span></span>
+      </button>
       <div class="tuning">
         <button id="less" aria-label="Subtract one minute">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg>
@@ -337,6 +357,10 @@
     <svg class="icon" aria-hidden="true"><use href="#right"/></svg>
   </button>
   <footer class="summary">
+    <button id="open-mixer" class="utility" aria-label="Soundscapes" title="Soundscapes (S)" aria-keyshortcuts="S" aria-haspopup="dialog">
+      <svg class="icon" aria-hidden="true"><use href="#audio-icon"/></svg>
+      <span>Soundscapes</span>
+    </button>
     <button id="daily" aria-haspopup="dialog" title="Today's progress and daily goal">
       <svg class="icon" aria-hidden="true"><use href="#sunrise"/></svg>
       <span>Today</span>
@@ -346,7 +370,55 @@
       <svg class="icon" aria-hidden="true"><use href="#right"/></svg>
       <span id="goal-track" aria-hidden="true" hidden><span id="goal-fill"></span></span>
     </button>
+    <button id="zen" class="utility" aria-label="Focus view" aria-pressed="false" title="Focus view (F)" aria-keyshortcuts="F">
+      <svg class="icon" aria-hidden="true"><use href="#expand-icon"/></svg>
+      <span>Focus view</span>
+    </button>
   </footer>
+  <dialog id="tasks" aria-labelledby="tasks-title" class="workspace">
+    <div class="modal-head">
+      <h2 id="tasks-title">Study tasks</h2>
+      <button class="round" id="close-tasks" aria-label="Close tasks">
+        <svg class="icon" aria-hidden="true"><use href="#cross"/></svg>
+      </button>
+    </div>
+    <form id="task-form">
+      <div class="quick-entry">
+        <input type="text" id="task-name" aria-label="Task name" placeholder="Add a study task" maxlength="48" autocomplete="off" required>
+        <button class="solid" id="save-task">Add task</button>
+      </div>
+      <details id="task-details">
+        <summary>Due date, color and notes</summary>
+        <div class="task-fields">
+          <label>Due date<input type="date" id="task-date" min="1000-01-01" max="9999-12-31"></label>
+          <fieldset><legend>Color</legend><div id="swatches"></div></fieldset>
+        </div>
+        <label>Notes<textarea id="task-notes" maxlength="1500" rows="3" placeholder="Page numbers, questions or next steps"></textarea></label>
+      </details>
+      <button id="cancel-task" type="button" hidden>Cancel edit</button>
+    </form>
+    <div class="task-nav">
+      <div class="segments" role="group" aria-label="Show tasks">
+        <button id="todo" aria-pressed="true">To do</button>
+        <button id="done" aria-pressed="false">Done</button>
+      </div>
+      <button id="unpin" hidden>Clear focus</button>
+    </div>
+    <div id="task-list"></div>
+    <p class="note" id="task-message" role="status"></p>
+  </dialog>
+  <dialog id="mixer" aria-labelledby="mix-title" class="workspace">
+    <div class="modal-head">
+      <h2 id="mix-title">Soundscapes</h2>
+      <button class="round" id="close-mixer" aria-label="Close soundscapes">
+        <svg class="icon" aria-hidden="true"><use href="#cross"/></svg>
+      </button>
+    </div>
+    <p class="subhead">Mix sounds for your study space. Alarms have their own sound control.</p>
+    <div id="tracks"></div>
+    <button id="silence-mix" class="outline" disabled>Stop all sounds</button>
+    <p class="note" role="status" id="mix-status"></p>
+  </dialog>
   <dialog id="minutes-dialog" aria-labelledby="minutes-title" aria-describedby="minutes-hint">
     <div class="modal-head">
       <h2 id="minutes-title">Focus time</h2>
@@ -373,8 +445,19 @@
       </button>
     </div>
     <p id="streak"></p>
+    <div class="report-nav">
+      <h3>Focus time</h3>
+      <div class="segments" role="group" aria-label="Report period">
+        <button id="report-week" aria-pressed="true">7 days</button>
+        <button id="report-month" aria-pressed="false">30 days</button>
+      </div>
+    </div>
     <p id="week-title"></p>
     <div id="week" role="group" aria-labelledby="week-title"></div>
+    <div id="chart-dates" hidden></div>
+    <div id="insights"></div>
+    <div id="topics"></div>
+    <h3>All sessions</h3>
     <p id="totals"></p>
     <ul id="log-list" aria-label="Completed focus sessions"></ul>
     <button id="export" class="solid">
@@ -407,6 +490,9 @@
           <span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span>
         </div>
         <div id="days" role="group" aria-labelledby="month"></div>
+        <button id="export-ics" class="outline" disabled>
+          <svg class="icon" aria-hidden="true"><use href="#calendar-icon"/></svg>Export calendar (.ics)
+        </button>
         <div class="calendar-key"><i></i> Scheduled <span id="zone"></span></div>
       </div>
       <section class="agenda" aria-labelledby="chosen-day">
@@ -437,6 +523,19 @@
             </label>
             <label>Rounds
               <input id="rounds" type="number" inputmode="numeric" min="1" max="8" value="1" required>
+            </label>
+          </div>
+          <div class="fields" id="repetition">
+            <label>Repeat
+              <select id="repeat">
+                <option value="none">Once</option>
+                <option value="daily">Daily</option>
+                <option value="weekdays">Weekdays</option>
+                <option value="weekly">Weekly</option>
+              </select>
+            </label>
+            <label hidden id="repeat-count-label">Sessions
+              <input id="repeat-count" type="number" inputmode="numeric" min="2" max="52" value="5" required disabled>
             </label>
           </div>
           <div class="preview">
@@ -470,6 +569,7 @@
     <h2 id="alarm-title">Time’s up</h2>
     <div id="alarm-items"></div>
     <button class="solid" id="dismiss" autofocus>Stop alarm</button>
+    <button class="outline" id="next-phase" hidden></button>
   </dialog>
   <script>
     "use strict";
@@ -496,6 +596,7 @@
       try {
         const data = JSON.parse(localStorage.getItem(logKey) || "[]");
         return data.filter(row => row && validMinutes(row.minutes) &&
+          (row.subject === undefined || (typeof row.subject === "string" && row.subject.length <= 48)) &&
           /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$/.test(row.completed_at) &&
           Number.isFinite(Date.parse(row.completed_at)));
       } catch {
@@ -508,11 +609,12 @@
     let today = dayStamp(new Date());
     let mode = "focus";
     let remaining = durations.focus * 60000;
+    let sessionSubject = "";
     let deadline = null;
 
     function saveTimer() {
       try {
-        sessionStorage.setItem(timerKey, JSON.stringify({ mode, durations, remaining, deadline }));
+        sessionStorage.setItem(timerKey, JSON.stringify({ mode, durations, remaining, deadline, sessionSubject }));
       } catch { /* The timer can still run without browser storage. */ }
     }
 
@@ -526,6 +628,7 @@
         if (saved.deadline !== null && (!Number.isSafeInteger(saved.deadline) ||
             saved.deadline < 1 || saved.deadline > Date.now() + saved.durations[saved.mode] * 60000)) return;
         for (const key of Object.keys(durations)) durations[key] = saved.durations[key];
+        sessionSubject = typeof saved.sessionSubject === "string" ? saved.sessionSubject.slice(0, 48) : "";
         mode = saved.mode;
         remaining = saved.remaining;
         deadline = saved.deadline;
@@ -539,7 +642,8 @@
       byId("today-minutes").textContent = minutes + " min";
       byId("today-count").textContent = rows.length + (rows.length === 1 ? " session" : " sessions");
       focusTools.update(minutes);
-      if (byId("log").open) showLog();
+      tasks.refresh();
+      if (byId("log").open) reports.showLog();
     }
 
     const themeKey = "flowith.theme.v1";
@@ -558,62 +662,9 @@
       try { localStorage.setItem(themeKey, dark ? "dark" : "light"); } catch { /* Tab only */ }
     };
 
-    // Use calendar dates, since a clock change can make a local day shorter than 24 hours.
-    function renderWeek() {
-      const days = new Map();
-      const end = new Date();
-      const label = new Intl.DateTimeFormat(undefined, { weekday: "short" });
-      for (let delta = 6; delta >= 0; delta--) {
-        const date = new Date(end.getFullYear(), end.getMonth(), end.getDate() - delta, 12);
-        days.set(dayStamp(date), { label: label.format(date), minutes: 0 });
-      }
-      for (const row of sessions) {
-        const day = days.get(row.completed_at.slice(0, 10));
-        if (day) day.minutes += row.minutes;
-      }
-      const values = [...days.values()].map(day => day.minutes);
-      const peak = Math.max(1, ...values);
-      const total = values.reduce((acc, value) => acc + value, 0);
-      byId("week-title").textContent = "Last 7 days · " + total + " min";
-      const chart = byId("week");
-      chart.replaceChildren();
-      for (const [date, day] of days) {
-        const cell = document.createElement("div");
-        cell.className = "week-day";
-        cell.title = date + " · " + day.minutes + " min";
-        cell.setAttribute("role", "img");
-        cell.setAttribute("aria-label", cell.title);
-        const bar = document.createElement("i");
-        bar.style.height = (day.minutes * 100 / peak) + "%";
-        cell.append(String(day.minutes), bar, day.label);
-        chart.append(cell);
-      }
-    }
-
-    function showLog() {
-      renderWeek();
-      const total = sum(sessions);
-      byId("totals").textContent = sessions.length
-        ? total + (total === 1 ? " minute" : " minutes") + " of focus across " + sessions.length +
-          (sessions.length === 1 ? " session." : " sessions.")
-        : "Finish a focus session to see it here. Breaks stay out of your totals.";
-      byId("export").disabled = !sessions.length;
-      const list = byId("log-list");
-      list.replaceChildren();
-      for (const row of [...sessions].reverse()) {
-        const item = document.createElement("li");
-        const time = document.createElement("time");
-        time.dateTime = row.completed_at;
-        time.textContent = row.completed_at.slice(0, 16).replace("T", " · ");
-        const duration = document.createElement("strong");
-        duration.textContent = row.minutes + " min";
-        item.append(time, duration);
-        list.append(item);
-      }
-    }
-
-    function recordSession(end, minutes = durations.focus) {
+    function recordSession(end, minutes = durations.focus, subject = "") {
       const row = { completed_at: timestamp(new Date(end)), minutes };
+      if (subject) row.subject = subject;
       // Merge other tabs' completed sessions before saving an exportable snapshot.
       const combined = new Map([...sessions, ...loadLog()].map(item => [item.completed_at, item]));
       sessions = [...combined.values()];
@@ -628,11 +679,6 @@
       updateSummary();
     }
 
-    byId("open-log").onclick = () => {
-      showLog();
-      byId("log").showModal();
-    };
-    byId("close-log").onclick = () => byId("log").close();
     window.addEventListener("storage", event => {
       if (event.key === themeKey) setTheme(event.newValue === "dark");
       if (event.key === logKey || event.key === null) {
@@ -640,16 +686,6 @@
         updateSummary();
       }
     });
-    byId("export").onclick = () => {
-      const rows = sessions.map(row => row.completed_at + "," + row.minutes);
-      const csv = ["completed_at,minutes", ...rows].join("\r\n") + "\r\n";
-      const link = document.createElement("a");
-      link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-      link.download = "flowith-sessions.csv";
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-    };
-
     for (let i = 0; i < 60; i++) {
       const tick = document.createElementNS("http://www.w3.org/2000/svg", "path");
       const major = i % 5 === 0;
@@ -717,9 +753,11 @@
       }
       const end = deadline;
       deadline = null;
-      if (mode === "focus") recordSession(end);
+      if (mode === "focus") recordSession(end, durations.focus, sessionSubject);
+      sessionSubject = "";
       render();
       alarms.ring({
+        nextMode: mode === "focus" ? "short" : "focus",
         title: mode === "focus" ? "Study complete" : "Break complete",
         body: durations[mode] + (mode === "focus" ? " min added to your log." : " min break finished.")
       });
@@ -727,6 +765,7 @@
 
     function reset() {
       deadline = null;
+      sessionSubject = "";
       remaining = durations[mode] * 60000;
       render();
     }
@@ -738,10 +777,18 @@
         deadline = null;
       } else {
         if (remaining === 0) remaining = durations[mode] * 60000;
+        if (mode === "focus" && remaining === durations.focus * 60000) sessionSubject = tasks.current();
         deadline = Date.now() + remaining;
       }
       render();
     };
+    function startNextPhase(nextMode) {
+      if (remaining !== 0 || deadline !== null) return;
+      if (planner.displaying) byId("manual").click();
+      mode = nextMode;
+      reset();
+      byId("toggle").click();
+    }
     byId("reset").onclick = () => { tick(); reset(); };
     for (const button of modes) {
       button.onclick = () => {
@@ -757,6 +804,9 @@
     byId("more").onclick = () => { durations[mode]++; reset(); };
     document.addEventListener("keydown", event => {
       if (event.repeat || event.altKey || event.ctrlKey || event.metaKey || document.querySelector("dialog[open]")) return;
+      if (event.key.toLowerCase() === "t") byId("open-tasks").click();
+      if (event.key.toLowerCase() === "s") byId("open-mixer").click();
+      if (event.key.toLowerCase() === "f" || (event.key === "Escape" && document.body.classList.contains("zen"))) byId("zen").click();
       if (event.key.toLowerCase() === "c") byId("open-calendar").click();
       if (event.code === "Space" && event.target === document.body && !planner.displaying) {
         event.preventDefault();
@@ -767,8 +817,12 @@
   </script>
   <script src="landscape.js"></script>
   <script src="focus.js"></script>
-  <script src="alarms.js"></script>
-  <script src="planner.js"></script>
+  <script src="reports.js"></script>
+  <script src="alarms.js?v=2"></script>
+  <script src="schedule.js"></script>
+  <script src="planner.js?v=2"></script>
+  <script src="tasks.js"></script>
+  <script src="soundscapes.js"></script>
   <script>
     document.addEventListener("visibilitychange", tick);
     window.addEventListener("pageshow", tick);

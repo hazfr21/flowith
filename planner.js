@@ -63,7 +63,6 @@ const planner = (() => {
       if (remove) localStorage.removeItem(key);
       else localStorage.setItem(key, JSON.stringify(plan));
     } catch { storageWarning(); }
-    refresh();
   }
 
   window.addEventListener("storage", event => {
@@ -83,6 +82,7 @@ const planner = (() => {
   }
 
   function drawMonth() {
+    byId("export-ics").disabled = !plans.size;
     byId("month").textContent = monthLabel.format(selected);
     const first = new Date(selected.getFullYear(), selected.getMonth(), 1);
     const grid = byId("days");
@@ -165,10 +165,22 @@ const planner = (() => {
       } else {
         actions.append(element("span", "Ended"));
       }
+      if (plan.series && now < plan.start) {
+        const following = [...plans.values()].filter(other =>
+          other.series === plan.series && other.start >= plan.start);
+        if (following.length > 1) cardAction(actions, "Delete series", () => {
+          if (!confirm("Delete this session and all later sessions in the series (" + following.length + " in total)?")) return;
+          if (following.includes(editing)) cancelForm();
+          for (const other of following) store(other, true);
+          refresh();
+          byId("plan-status").textContent = following.length + " sessions deleted.";
+        });
+      }
       cardAction(actions, "Delete", () => {
         if (!confirm("Delete “" + plan.subject + "” and cancel its remaining alarms?")) return;
         if (editing === plan) cancelForm();
         store(plan, true);
+        refresh();
         byId("plan-status").textContent = "Session deleted.";
       });
       row.append(info, element("div", detail), actions);
@@ -204,6 +216,21 @@ const planner = (() => {
     byId("close-calendar").focus({ preventScroll: true });
   }
 
+  byId("export-ics").onclick = () => schedule.exportCalendar(plans.values(), finish);
+
+  function fromTask(name) {
+    const date = new Date();
+    if (+onDay(date, 1) - minute <= +date) date.setDate(date.getDate() + 1);
+    openCalendar(date);
+    beginForm();
+    byId("subject").value = name;
+    byId("study").value = durations.focus;
+    byId("rest").value = durations.short;
+    dirty = true;
+    preview();
+    byId("start").focus();
+  }
+
   byId("prev-month").onclick = () => changeMonth(-1);
   byId("next-month").onclick = () => changeMonth(1);
   byId("today").onclick = () => selectDate(new Date());
@@ -216,6 +243,8 @@ const planner = (() => {
     form.hidden = false;
     byId("plans").querySelector("p")?.remove();
     form.reset();
+    byId("repetition").hidden = !!plan;
+    byId("repeat-count-label").hidden = byId("repeat-count").disabled = true;
     byId("add-plan").hidden = true;
     byId("plan-status").textContent = "";
     byId("form-title").textContent = plan ? "Edit session" : "New session";
@@ -276,12 +305,23 @@ const planner = (() => {
         bar.append(part);
       }
     }
-    const overlaps = [...plans.values()].some(p => p !== editing && p.start < finish(plan) && finish(p) > plan.start);
+    let series;
+    try {
+      series = schedule.expand(plan, byId("repeat").value, byId("repeat-count").valueAsNumber);
+    } catch (error) {
+      label.textContent = error.message;
+      return;
+    }
+    const overlaps = series.some((one, i) => (i && finish(series[i - 1]) > one.start) ||
+      [...plans.values()].some(p => p !== editing && p.start < finish(one) && finish(p) > one.start));
     label.textContent = plan.rounds * plan.study + " min study · " + plan.rounds * plan.rest +
-      " min break · Ends " + endLabel(plan) + (overlaps ? " · Runs alongside another session" : "");
+      " min break · Ends " + endLabel(plan) +
+      (series.length > 1 ? " · " + series.length + " sessions through " + dateLabel.format(series.at(-1).start) : "") +
+      (overlaps ? " · Runs alongside another session" : "");
   }
 
   form.oninput = () => {
+    byId("repeat-count-label").hidden = byId("repeat-count").disabled = byId("repeat").value === "none";
     dirty = true;
     byId("plan-status").textContent = "";
     preview();
@@ -303,11 +343,25 @@ const planner = (() => {
       message.textContent = "This session has started or changed. Cancel this edit and check the schedule.";
       return;
     }
-    plan.id = editing?.id ?? crypto.getRandomValues(new Uint32Array(4)).join("-");
+    let series;
+    try {
+      series = schedule.expand(plan, byId("repeat").value, byId("repeat-count").valueAsNumber);
+    } catch (error) {
+      message.textContent = error.message;
+      return;
+    }
+    const uid = () => crypto.getRandomValues(new Uint32Array(4)).join("-");
+    const group = series.length > 1 ? uid() : editing?.series;
+    for (const item of series) {
+      item.id = editing?.id ?? uid();
+      if (group) item.series = group;
+      store(item);
+    }
     const updated = !!editing;
     cancelForm();
-    store(plan);
-    message.textContent = updated ? "Changes saved." : "Session scheduled.";
+    refresh();
+    message.textContent = updated ? "Changes saved." :
+      series.length > 1 ? series.length + " sessions scheduled." : "Session scheduled.";
     byId("add-plan").focus({ preventScroll: true });
     const saved = byId("plans").querySelector('[data-id="' + CSS.escape(plan.id) + '"]');
     saved?.scrollIntoView({ block: "nearest" });
@@ -340,7 +394,7 @@ const planner = (() => {
       planId: plan.id,
       title: study ? "Study complete" : "Break complete",
       body: plan.subject + (plan.rounds > 1 ? " · Round " + round : "") + " · " + detail,
-      log: study ? { end, minutes } : null,
+      log: study ? { end, minutes, subject: plan.subject } : null,
     });
   }
 
@@ -450,5 +504,5 @@ const planner = (() => {
     tick(Date.now());
   }
 
-  return { tick, get displaying() { return displayed !== null; } };
+  return { tick, fromTask, get displaying() { return displayed !== null; } };
 })();

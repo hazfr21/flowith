@@ -7,11 +7,14 @@ const assert = require("node:assert/strict");
 module.exports = async function hostedTests(browser, root) {
   const files = new Map([
     ["/flowith/", "index.html"],
-    ...["focus.js", "focus.css", "landscape.js", "alarms.js", "planner.js", "planner.css", "notifications.js"].map(file => ["/flowith/" + file, file]),
+    ...[
+      "reports.js", "workspace.css", "schedule.js", "tasks.js", "soundscapes.js", "focus.js", "focus.css",
+      "landscape.js", "alarms.js", "planner.js", "planner.css", "notifications.js",
+    ].map(file => ["/flowith/" + file, file]),
   ]);
   const types = { ".js": "text/javascript", ".css": "text/css", ".html": "text/html" };
   const server = http.createServer((req, res) => {
-    const file = files.get(req.url);
+    const file = files.get(req.url.split("?")[0]);
     if (!file) return res.writeHead(404).end();
     res.writeHead(200, { "Content-Type": types[path.extname(file)] + "; charset=utf-8" });
     res.end(readFileSync(path.join(root, file)));
@@ -44,6 +47,15 @@ module.exports = async function hostedTests(browser, root) {
     await a.fill("#minutes-input", "15");
     await a.click("#save-minutes");
     await b.getByText("Goal 15 min", { exact: true }).waitFor();
+    await a.click("#open-tasks");
+    await a.fill("#task-name", "Geography");
+    await a.click("#save-task");
+    await a.click("#close-tasks");
+    await b.click("#open-tasks");
+    await b.locator(".task-body strong").waitFor();
+    await b.click(".task-check");
+    await a.locator("#task-count").waitFor({ state: "hidden" });
+    await b.click("#close-tasks");
     const supported = await a.evaluate(() => Notification.permission === "granted");
     await a.click("#open-calendar");
     if (supported) {
@@ -74,7 +86,7 @@ module.exports = async function hostedTests(browser, root) {
     assert.ok(await b.isVisible("#calendar"));
     assert.equal(await loopCount(), 1);
     assert.deepEqual(errors, []);
-    console.log("OK Goal and schedule sync and alarm dismissal across tabs");
+    console.log("OK Task, goal and schedule sync and alarm dismissal across tabs");
   } finally {
     await context.close();
     server.close();
