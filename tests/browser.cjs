@@ -51,6 +51,8 @@ async function run() {
     await page.clock.fastForward(300100);
     await expectText('time', '00:00');
     await expectText('today-count', '0 sessions');
+    await expectText('alarm-title', 'Break complete');
+    await click('#dismiss');
     await click('[data-mode="long"]');
     await expectText('time', '15:00');
     await click('#toggle');
@@ -66,6 +68,8 @@ async function run() {
     await expectText('time', '26:00');
     await click('#less');
     await expectText('time', '25:00');
+    await click('#sound');
+    assert.equal(await page.locator('#sound').getAttribute('aria-pressed'), 'false');
     await click('#sound');
     await page.waitForFunction(() => document.getElementById("sound").ariaPressed === "true", null, {timeout:4000, polling:100});
     await click('#toggle');
@@ -83,6 +87,8 @@ async function run() {
     await expectText('time', '23:00');
     await page.clock.fastForward(1380000);
     await expectText('status', 'Complete');
+    await expectText('alarm-title', 'Study complete');
+    await page.keyboard.press('Escape');
     await expectText('today-count', '1 session');
     await expectText('today-minutes', '25 min');
     await page.reload();
@@ -105,6 +111,7 @@ async function run() {
     await page.clock.fastForward(70000);
     await expectText('today-count', '2 sessions');
     await expectText('today-minutes', '26 min');
+    await click('#dismiss');
     await page.clock.fastForward(3600000);
     await expectText('today-count', '0 sessions');
     await expectText('today-minutes', '0 min');
@@ -112,6 +119,7 @@ async function run() {
     await page.clock.fastForward(60100);
     await expectText('today-count', '1 session');
     await expectText('today-minutes', '1 min');
+    await click('#dismiss');
 
     await click('#open-log');
     await expectText('week-title', 'Last 7 days · 27 min');
@@ -136,6 +144,7 @@ async function run() {
     await page.reload();
     await click('#toggle');
     await page.clock.fastForward(61000);
+    await click('#dismiss');
     await click('#open-log');
     assert.match(await text('storage-note'),/unavailable/);
     assert.equal(await page.locator("#export").isDisabled(), false);
@@ -151,6 +160,8 @@ async function run() {
     await page.locator("summary").click();
     assert.equal(await page.locator("tbody tr").count(), 63);
     check("Responsive timer, demo and daily data table");
+    await require("./calendar.cjs")(browser, url);
+    await require("./hosted.cjs")(browser, root);
   } finally {
     await browser.close();
   }
