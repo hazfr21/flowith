@@ -4,21 +4,44 @@
 
 [![Checks](https://github.com/hazfr21/flowith/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/hazfr21/flowith/actions/workflows/tests.yml)
 
-A local-first focus timer and Python analytics package. Run a session, export your log, and explore daily focus patterns and a next-day forecast.
+Plan study sessions and breaks on a calendar or start a timer right away. Flowith keeps your schedule and focus history in your browser. Export your log to explore focus patterns and a next-day forecast with Python.
 
 [Open the timer](https://hazfr21.github.io/flowith/) · [Explore the synthetic report](https://hazfr21.github.io/flowith/demo.html) · [Download ZIP](https://github.com/hazfr21/flowith/archive/refs/heads/main.zip)
 
-## Start a session
+## Plan a study day
+
+Open **Calendar** or press **C**. Pick a day and enter a subject, local start time, study minutes (1–120), break minutes (0–120) and rounds (1–8). Set the break to zero to skip it. Each round includes its break, even the last one. Check the finish time, then choose **Schedule session**.
+
+For example, two rounds of 25 minutes of study and 5 minutes of rest starting at 19:00 run as follows.
+
+| Time | Activity |
+| --- | --- |
+| 19:00–19:25 | Study |
+| 19:25–19:30 | Break |
+| 19:30–19:55 | Study |
+| 19:55–20:00 | Break |
+
+- Choose **+ Add session** for another time on the same day. Overlaps are allowed. Switch between live timers with the arrows or use **Manual timer** without interrupting the schedule.
+- Choose **Edit** to change an upcoming session. Select a different day while editing to move it. **Delete** cancels the remaining schedule, including active rounds.
+- Study and break timers switch automatically. Each finish opens an alert. Choose **Log … min** to count a study round, or dismiss it without adding time. Breaks and unattended plans stay out of your totals. The log accepts one entry per finish time.
+- Calendar dots mark days with scheduled time. Use arrow keys on a date to move by day or week. Press **Esc** to close a dialog.
+
+## Alarms and notifications
+
+Keep the tab open and the device awake. The alarm repeats until you stop it or press **Esc**. In **Calendar**, choose **Test alarm** to hear it once. Use the speaker to mute or restore repeating sound. After reopening the page, tap to enable audio if prompted.
+
+Turn on **Browser notifications** in the calendar to get system alerts for scheduled starts and timer finishes. Allow the browser prompt when asked. The in-app alerts work even if you decline. Closed tabs cannot send reminders, and a suspended browser can delay them. On return, active timers use their original deadlines.
+
+## Start a manual session
 
 Open the timer online, or extract the ZIP and open `index.html` in a modern browser. The downloaded timer works offline without Python.
 
-Choose **Focus**, **Short break**, or **Long break**, set a duration from 1 to 120 minutes, and press **Start**. Pause, resume, or reset as needed. Use the speaker for an optional chime and the sun or moon to change themes.
+Choose **Focus**, **Short break**, or **Long break**, set a duration from 1 to 120 minutes, and press **Start**. Pause, resume, or reset as needed. Use the sun or moon to change themes. Completed manual focus sessions go straight into the log.
 
 - Press **Space** to start or pause when the page has focus.
 - Press **L** to review the last seven days. Choose **Session log → Export CSV** to save completed sessions. Breaks and unfinished sessions stay out of the totals.
-- Press **Esc** to close the log.
 
-Keep the tab open for the chime. The timer stores sessions in this browser. Clearing browser data can erase them. Export a copy before moving the HTML file or switching browsers.
+Keep the downloaded files together when using the timer offline. Clearing browser data can erase schedules and logs. Export a copy of your completed sessions before switching browsers. The CSV does not include future plans.
 
 <a id="analyze-a-log"></a>
 
@@ -69,7 +92,7 @@ These scores describe the demo period used to select the model. Future accuracy 
 
 Run `python -m unittest -v` from the repository folder. The [test suite](test_analyze.py) covers the public API, CLI, reports, and time-aware forecasting.
 
-The [browser checks](tests/browser.cjs) cover theme persistence, refresh recovery, keyboard controls, midnight rollover, CSV downloads, disabled storage and responsive layouts. With Node.js installed, set `CHROME_PATH` to your Chrome or Chromium executable and run these commands.
+The [browser checks](tests/browser.cjs) cover the original timer, CSV downloads and responsive layouts. The [calendar tests](tests/calendar.cjs) simulate overnight schedules, overlapping rounds, blocked storage, notification permissions and alarm playback. The [hosted checks](tests/hosted.cjs) exercise two tabs on a loopback server and check native notifications when supported. With Node.js installed, set `CHROME_PATH` to your Chrome or Chromium executable and run these commands.
 
 ```sh
 npm install --no-save --no-package-lock --ignore-scripts playwright-core@1.62.1
