@@ -362,7 +362,8 @@ const planner = (() => {
         (plan.rounds > 1 ? "Round " + round + " of " + plan.rounds : "Scheduled session");
       document.body.dataset.mode = kind === "study" ? "focus" : "short";
       byId("status").textContent = kind === "study" ? "Studying" : "Resting";
-      byId("less").hidden = byId("more").hidden = true;
+      byId("less").hidden = byId("more").hidden = byId("duration").hidden = true;
+      byId("info").hidden = false;
       byId("info").textContent = "Ends at " + time(end);
       byId("view-plan").onclick = () => openCalendar(new Date(plan.start));
     } else if (previous) render();

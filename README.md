@@ -1,12 +1,39 @@
-[![Flowith — Focus timer and local analytics](flowith.svg)](https://hazfr21.github.io/flowith/)
-
 # Flowith
 
 [![Checks](https://github.com/hazfr21/flowith/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/hazfr21/flowith/actions/workflows/tests.yml)
 
-Plan study sessions and breaks on a calendar or start a timer right away. Flowith keeps your schedule and focus history in your browser. Export your log to explore focus patterns and a next-day forecast with Python.
+A study timer with a calendar, timed breaks and daily goals. Your schedule and session history stay in your browser. Export your log to explore study patterns and forecast tomorrow’s focus time with Python.
 
-[Open the timer](https://hazfr21.github.io/flowith/) · [Explore the synthetic report](https://hazfr21.github.io/flowith/demo.html) · [Download ZIP](https://github.com/hazfr21/flowith/archive/refs/heads/main.zip)
+**[Open Flowith](https://hazfr21.github.io/flowith/)** · [View a sample report](https://hazfr21.github.io/flowith/demo.html) · [Download ZIP](https://github.com/hazfr21/flowith/archive/refs/heads/main.zip)
+
+<a href="https://hazfr21.github.io/flowith/">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/night.jpg">
+    <img src="docs/day.jpg" width="100%" alt="Flowith study timer overlooking a mountain lake, with the calendar above the dial and daily progress below">
+  </picture>
+</a>
+
+[Day view](docs/day.jpg) · [Night view](docs/night.jpg)
+
+## Start a manual session
+
+Open Flowith online, or extract the ZIP and open `index.html` in a modern browser. Keep the files together. The downloaded timer works offline without Python.
+
+1. Choose **Focus**, **Short break** or **Long break**.
+2. Select the minutes under the dial to pick a preset or enter 1–120 minutes. Use **−** and **+** for one-minute adjustments.
+3. Press **Start**. Press **Space** on the page to pause or resume. Reset the timer to change its length.
+
+Use the sun or moon button to switch themes. Flowith remembers your choice in this browser.
+
+## Track your study time
+
+Select **Set goal** below the dial to choose a daily target. The bar fills as you log focus minutes. Manual focus sessions count automatically. For a scheduled session, choose **Log** when the alarm rings. Breaks and unfinished sessions never count.
+
+Progress resets at local midnight. Your target stays the same until you change or remove it. Select the progress bar to see how many minutes remain.
+
+Open **Session log** or press **L** to see the last seven days and your current study streak. Each day with logged study time adds one day to the streak. Skipping a full day ends it.
+
+Use **Export CSV** to save your completed sessions before switching browsers or clearing browser data. The export excludes future plans and goal settings.
 
 ## Plan a study day
 
@@ -31,17 +58,6 @@ For example, two rounds of 25 minutes of study and 5 minutes of rest starting at
 Keep the tab open and the device awake. The alarm repeats until you stop it or press **Esc**. In **Calendar**, choose **Test alarm** to hear it once. Use the speaker to mute or restore repeating sound. After reopening the page, tap to enable audio if prompted.
 
 Turn on **Browser notifications** in the calendar to get system alerts for scheduled starts and timer finishes. Allow the browser prompt when asked. The in-app alerts work even if you decline. Closed tabs cannot send reminders, and a suspended browser can delay them. On return, active timers use their original deadlines.
-
-## Start a manual session
-
-Open the timer online, or extract the ZIP and open `index.html` in a modern browser. The downloaded timer works offline without Python.
-
-Choose **Focus**, **Short break**, or **Long break**, set a duration from 1 to 120 minutes, and press **Start**. Pause, resume, or reset as needed. Use the sun or moon to change themes. Completed manual focus sessions go straight into the log.
-
-- Press **Space** to start or pause when the page has focus.
-- Press **L** to review the last seven days. Choose **Session log → Export CSV** to save completed sessions. Breaks and unfinished sessions stay out of the totals.
-
-Keep the downloaded files together when using the timer offline. Clearing browser data can erase schedules and logs. Export a copy of your completed sessions before switching browsers. The CSV does not include future plans.
 
 <a id="analyze-a-log"></a>
 
@@ -92,7 +108,7 @@ These scores describe the demo period used to select the model. Future accuracy 
 
 Run `python -m unittest -v` from the repository folder. The [test suite](test_analyze.py) covers the public API, CLI, reports, and time-aware forecasting.
 
-The [browser checks](tests/browser.cjs) cover the original timer, CSV downloads and responsive layouts. The [calendar tests](tests/calendar.cjs) simulate overnight schedules, overlapping rounds, blocked storage, notification permissions and alarm playback. The [hosted checks](tests/hosted.cjs) exercise two tabs on a loopback server and check native notifications when supported. With Node.js installed, set `CHROME_PATH` to your Chrome or Chromium executable and run these commands.
+The [browser checks](tests/browser.cjs) cover timer controls, CSV downloads and responsive layouts. The [focus tests](tests/focus.cjs) cover custom durations, daily goals, midnight rollover and streaks. The [calendar tests](tests/calendar.cjs) simulate overnight schedules, overlapping rounds, blocked storage, notification permissions and alarm playback. The [hosted checks](tests/hosted.cjs) exercise two tabs on a loopback server and check native notifications when supported. With Node.js installed, set `CHROME_PATH` to your Chrome or Chromium executable and run these commands.
 
 ```sh
 npm install --no-save --no-package-lock --ignore-scripts playwright-core@1.62.1

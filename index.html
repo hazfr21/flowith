@@ -115,22 +115,16 @@
     .controls { gap: 12px; }
     #toggle { width: 184px; height: 56px; font-size: 1.12rem; }
     #reset { width: 56px; height: 56px; background-color: #fffdf2d9; }
-    .landscape {
-      width: 100%; height: 54%; position: absolute; bottom: 0; left: 0;
-      z-index: -1; pointer-events: none;
-    }
-    .birds { position: absolute; left: 18%; top: 30%; width: clamp(80px, 10vw, 170px); z-index: -1; }
+    .birds { position: absolute; left: 14%; top: 23%; width: min(11vw, 155px); pointer-events: none; z-index: -1; }
     .summary {
       justify-content: center;
       color: #f5fafc;
-      font-size: .93rem;
-      gap: 15px;
       min-height: 74px;
-      padding: 16px 8px 24px;
+      padding: 10px 8px 18px;
       font-variant-numeric: tabular-nums;
     }
     .summary .icon { color: #ffcb92; }
-    .summary span:first-of-type { border-right: 1px solid #ffffff55; padding-right: 15px; }
+    .summary #daily > span:first-of-type { border-right: 1px solid #ffffff55; padding-right: 15px; }
     dialog {
       color: var(--ink);
       background: #fcfaf4;
@@ -154,15 +148,12 @@
       .tools { gap: 6px; }
       #open-log { padding: 0 11px; font-size: .82rem; gap: 6px; }
       .modes button { font-size: .85rem; padding: 0 3.6vw; }
-      .landscape { height: 41%; }
-      .summary { gap: 10px; font-size: .84rem; }
-      .summary span:first-of-type { padding-right: 10px; }
     }
     @media (max-height: 730px) {
       :root { --gap: 16px; --dial: clamp(264px, min(45svh, 83vw), 324px); }
       header { padding-block: 14px; }
       main { padding-block: 6px 14px; }
-      .summary { min-height: 60px; padding-block: 10px 16px; }
+      .summary { min-height: 60px; padding-block: 6px; }
     }
     @media (max-width: 365px) {
       #open-log { width: 44px; padding: 0; }
@@ -185,7 +176,6 @@
     .dark #moon-icon { display: none; }
     .dark #sun-icon { display: block; }
     #sun-icon { display: none; }
-    .dark .landscape { filter: saturate(.9) brightness(.53) hue-rotate(6deg); }
     .dark .birds { stroke: #82abc9; }
     .dark .modes, .dark .tuning button, .dark #reset { background: #112232bb; border-color: var(--line); }
     .dark .glass:hover, .dark .modes button[aria-pressed="false"]:hover, .dark .tuning button:hover { background: #385570; }
@@ -193,7 +183,7 @@
       background: var(--accent); color: #0a222c;
     }
     .dark .face {
-      background: linear-gradient(165deg, #213e52, #101f30 85%);
+      background: linear-gradient(160deg, #25465f, #101f30 85%);
       box-shadow: 0 0 0 9px #6af4da0c, 0 0 72px 10px #52efdc17;
     }
     .dark .dial-art > circle:first-child { stroke: #416478; }
@@ -230,6 +220,7 @@
     }
   </style>
   <link rel="stylesheet" href="planner.css">
+  <link rel="stylesheet" href="focus.css">
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -245,26 +236,9 @@
     <symbol id="play" viewBox="0 0 24 24"><path d="M6 4l13 8-13 8Z" fill="currentColor"/></symbol>
     <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></symbol>
   </svg>
+  <canvas id="landscape" aria-hidden="true"></canvas>
   <svg class="birds" aria-hidden="true" viewBox="0 0 160 100" fill="none" stroke="#45657b" stroke-width="2.3" stroke-linecap="round">
     <path d="M3 46q15-4 23 6 5-13 22-15M62 14q8-1 14 5 3-9 15-10M102 67q13-4 21 5 4-9 19-13"/>
-  </svg>
-  <svg class="landscape" viewBox="0 0 1440 480" preserveAspectRatio="none" aria-hidden="true">
-    <defs>
-      <linearGradient id="mist" x2="0" y2="1">
-        <stop stop-color="#8399b0"/><stop offset=".62" stop-color="#f1c7ad"/>
-      </linearGradient>
-      <linearGradient id="ridge" x2="0" y2="1">
-        <stop stop-color="#557c96"/><stop offset="1" stop-color="#aab8c1"/>
-      </linearGradient>
-      <linearGradient id="front" x2="0" y2="1">
-        <stop stop-color="#2b536c"/><stop offset="1" stop-color="#142f47"/>
-      </linearGradient>
-    </defs>
-    <path fill="url(#mist)" d="M0 75 89 113 162 86 201 95 285 59 323 64 361 84 380 82 472 124 524 141 619 184 745 207 864 150 902 152 986 122 1036 127 1100 96 1173 90 1268 43 1305 49 1377 19 1440 0V480H0Z"/>
-    <path fill="url(#ridge)" d="M0 33 61 54 115 89 163 96 227 131 272 139 377 192 462 205 556 242 734 286 907 228 968 212 1035 183 1103 176 1179 151 1222 145 1292 120 1371 114 1440 83V480H0Z"/>
-    <path fill="#49718b" d="M0 119Q66 127 126 160T267 211Q326 218 422 260T735 345L891 297 1020 267 1096 233 1150 230 1268 198 1305 173 1440 132V480H0Z"/>
-    <path fill="#355a76" d="M0 209 85 224 168 254 261 267 356 307 449 319 668 386 798 364 933 320 1020 308 1135 285 1173 270 1247 262 1361 217 1440 208V480H0Z"/>
-    <path fill="url(#front)" d="M0 264Q105 268 215 315T436 359Q567 399 765 389T1097 334Q1255 324 1440 249V480H0Z"/>
   </svg>
   <header>
     <h1 class="brand">
@@ -331,7 +305,12 @@
         <button id="less" aria-label="Subtract one minute">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg>
         </button>
-        <span id="info">25 min</span>
+        <button id="duration" title="Set timer length" aria-haspopup="dialog" aria-labelledby="minutes-label edit-label">
+          <span id="minutes-label">25 min</span>
+          <span id="edit-label" hidden>Set timer length</span>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5 4 4M4 20l5-1 12-12-4-4L5 15Z"/></svg>
+        </button>
+        <span id="info" hidden></span>
         <button id="more" aria-label="Add one minute">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12m-6-6v12"/></svg>
         </button>
@@ -358,11 +337,34 @@
     <svg class="icon" aria-hidden="true"><use href="#right"/></svg>
   </button>
   <footer class="summary">
-    <svg class="icon" aria-hidden="true"><use href="#sunrise"/></svg>
-    <span>Today</span>
-    <strong id="today-minutes">0 min</strong>
-    <span id="today-count">0 sessions</span>
+    <button id="daily" aria-haspopup="dialog" title="Today's progress and daily goal">
+      <svg class="icon" aria-hidden="true"><use href="#sunrise"/></svg>
+      <span>Today</span>
+      <strong id="today-minutes">0 min</strong>
+      <span id="today-count">0 sessions</span>
+      <span id="goal-label">Set goal</span>
+      <svg class="icon" aria-hidden="true"><use href="#right"/></svg>
+      <span id="goal-track" aria-hidden="true" hidden><span id="goal-fill"></span></span>
+    </button>
   </footer>
+  <dialog id="minutes-dialog" aria-labelledby="minutes-title" aria-describedby="minutes-hint">
+    <div class="modal-head">
+      <h2 id="minutes-title">Focus time</h2>
+      <button class="round" id="close-minutes" aria-label="Close time settings">
+        <svg class="icon" aria-hidden="true"><use href="#cross"/></svg>
+      </button>
+    </div>
+    <form id="minutes-form">
+      <p id="minutes-hint"></p>
+      <div id="suggestions" role="group" aria-label="Quick minutes"></div>
+      <label for="minutes-input">Minutes</label>
+      <input id="minutes-input" type="number" inputmode="numeric" min="1" step="1" required>
+      <div class="minute-actions">
+        <button type="button" class="outline" id="remove-goal">Remove goal</button>
+        <button class="solid" id="save-minutes">Set time</button>
+      </div>
+    </form>
+  </dialog>
   <dialog id="log" aria-labelledby="log-title">
     <div class="modal-head">
       <h2 id="log-title">Session log</h2>
@@ -370,6 +372,7 @@
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
       </button>
     </div>
+    <p id="streak"></p>
     <p id="week-title"></p>
     <div id="week" role="group" aria-labelledby="week-title"></div>
     <p id="totals"></p>
@@ -532,8 +535,10 @@
     function updateSummary() {
       today = dayStamp(new Date());
       const rows = sessions.filter(row => row.completed_at.startsWith(today));
-      byId("today-minutes").textContent = sum(rows) + " min";
+      const minutes = sum(rows);
+      byId("today-minutes").textContent = minutes + " min";
       byId("today-count").textContent = rows.length + (rows.length === 1 ? " session" : " sessions");
+      focusTools.update(minutes);
       if (byId("log").open) showLog();
     }
 
@@ -687,6 +692,9 @@
       byId("action").textContent = running ? "Pause" : finished ? "Start again" : paused ? "Resume" : "Start";
       byId("action-icon").setAttribute("href", running ? "#pause" : "#play");
       byId("less").hidden = byId("more").hidden = running || paused || finished;
+      byId("duration").hidden = byId("less").hidden;
+      byId("info").hidden = !byId("duration").hidden;
+      byId("minutes-label").textContent = durations[mode] + " min";
       byId("less").disabled = durations[mode] <= 1;
       byId("more").disabled = durations[mode] >= 120;
       byId("info").textContent = running
@@ -757,6 +765,8 @@
       if (event.key.toLowerCase() === "l") byId("open-log").click();
     });
   </script>
+  <script src="landscape.js"></script>
+  <script src="focus.js"></script>
   <script src="alarms.js"></script>
   <script src="planner.js"></script>
   <script>
